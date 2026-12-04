@@ -1039,6 +1039,29 @@ it('uses mutators for setting and getting translated values of nested fields', f
         ->toEqual('Nested deep field ar');
 });
 
+it('can forget a translation of a nested field', function () {
+    $testModel = new class extends TestModel
+    {
+        public $translatable = ['nested->field'];
+    };
+
+    $nestedFieldKey = 'nested->field';
+
+    $testModel = $testModel::create([
+        $nestedFieldKey => ['en' => 'testValue_en', 'fr' => 'testValue_fr'],
+    ]);
+
+    $testModel->forgetTranslation($nestedFieldKey, 'en');
+    $testModel->save();
+
+    expect($testModel->fresh()->getTranslations($nestedFieldKey))->toEqual(['fr' => 'testValue_fr']);
+
+    $testModel->forgetTranslation($nestedFieldKey, 'fr');
+    $testModel->save();
+
+    expect($testModel->fresh()->getTranslations($nestedFieldKey))->toEqual([]);
+});
+
 it('should return null when translation is null and allowNullForTranslation is true', function () {
     Translatable::allowNullForTranslation(true);
 
