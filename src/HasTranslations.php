@@ -199,6 +199,8 @@ trait HasTranslations
             foreach ($translations as $locale => $translation) {
                 $this->setTranslation($key, $locale, $translation);
             }
+        } elseif ($this->isNestedKey($key)) {
+            $this->fillJsonAttribute($key, []);
         } else {
             $this->attributes[$key] = $this->asJson([]);
         }
@@ -210,10 +212,13 @@ trait HasTranslations
     {
         $translations = $this->getTranslations($key);
 
-        unset(
-            $translations[$locale],
-            $this->$key
-        );
+        unset($translations[$locale]);
+
+        if ($this->isNestedKey($key)) {
+            $this->fillJsonAttribute($key, []);
+        } else {
+            unset($this->$key);
+        }
 
         $this->setTranslations($key, $translations);
 
