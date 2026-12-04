@@ -1062,6 +1062,24 @@ it('can forget a translation of a nested field', function () {
     expect($testModel->fresh()->getTranslations($nestedFieldKey))->toEqual([]);
 });
 
+it('can set an empty array of translations on a nested field', function () {
+    $testModel = new class extends TestModel
+    {
+        public $translatable = ['nested->field'];
+    };
+
+    $nestedFieldKey = 'nested->field';
+
+    $testModel = $testModel::create([
+        $nestedFieldKey => ['en' => 'testValue_en'],
+    ]);
+
+    $testModel->setTranslations($nestedFieldKey, []);
+    $testModel->save();
+
+    expect($testModel->fresh()->getTranslations($nestedFieldKey))->toEqual([]);
+});
+
 it('should return null when translation is null and allowNullForTranslation is true', function () {
     Translatable::allowNullForTranslation(true);
 
