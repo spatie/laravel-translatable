@@ -2,7 +2,9 @@
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Translatable\Events\TranslationHasBeenSetEvent;
 use Spatie\Translatable\Exceptions\AttributeIsNotTranslatable;
 use Spatie\Translatable\Facades\Translatable;
 use Spatie\Translatable\Test\TestSupport\TestModel;
@@ -1038,6 +1040,103 @@ it('uses mutators for setting and getting translated values of nested fields', f
     expect($testModel->$nestedDeepFieldKey)
         ->toEqual('Nested deep field ar');
 });
+
+it('can forget a translation of a nested field', function (string $nestedFieldKey) {
+    $testModel = new class extends TestModel
+    {
+        public $translatable = ['nested->field', 'nested->deep->field'];
+    };
+
+    $testModel = $testModel::create([
+        'nested' => json_encode(['sibling' => ['en' => 'untouched'], 'deep' => ['sibling' => 42]]),
+        $nestedFieldKey => ['en' => 'testValue_en', 'fr' => 'testValue_fr'],
+    ]);
+
+    $savedEvent = 'eloquent.saved: '.get_class($testModel);
+    Event::fake([TranslationHasBeenSetEvent::class, $savedEvent]);
+
+    $testModel->forgetTranslation($nestedFieldKey, 'en');
+    $testModel->save();
+
+    $testModel = $testModel->fresh();
+
+    expect($testModel->getTranslations($nestedFieldKey))->toEqual(['fr' => 'testValue_fr']);
+    expect(json_decode($testModel->getRawOriginal('nested'), true))
+        ->toMatchArray(['sibling' => ['en' => 'untouched']]);
+    expect(data_get(json_decode($testModel->getRawOriginal('nested'), true), 'deep.sibling'))->toBe(42);
+
+    Event::assertDispatched(TranslationHasBeenSetEvent::class, function ($event) use ($testModel, $nestedFieldKey) {
+        return $event->model->is($testModel)
+            && $event->key === $nestedFieldKey
+            && $event->locale === 'fr'
+            && $event->oldValue === ''
+            && $event->newValue === 'testValue_fr';
+    });
+
+    $testModel->forgetTranslation($nestedFieldKey, 'fr');
+    $testModel->save();
+
+    $testModel = $testModel->fresh();
+
+    expect($testModel->getTranslations($nestedFieldKey))->toEqual([]);
+    expect(json_decode($testModel->getRawOriginal('nested'), true))
+        ->toMatchArray(['sibling' => ['en' => 'untouched']]);
+    expect(data_get(json_decode($testModel->getRawOriginal('nested'), true), 'deep.sibling'))->toBe(42);
+
+    Event::assertDispatchedTimes(TranslationHasBeenSetEvent::class, 1);
+    Event::assertDispatchedTimes($savedEvent, 2);
+})->with(['nested->field', 'nested->deep->field']);
+
+it('can set an empty array of translations on a nested field', function (string $nestedFieldKey) {
+    $testModel = new class extends TestModel
+    {
+        public $translatable = ['nested->field', 'nested->deep->field'];
+    };
+
+    $testModel = $testModel::create([
+        'nested' => json_encode(['sibling' => ['en' => 'untouched'], 'deep' => ['sibling' => 42]]),
+        $nestedFieldKey => ['en' => 'testValue_en'],
+    ]);
+
+    $testModel->setTranslations($nestedFieldKey, []);
+    $testModel->save();
+
+    $testModel = $testModel->fresh();
+
+    expect($testModel->getTranslations($nestedFieldKey))->toEqual([]);
+    expect(json_decode($testModel->getRawOriginal('nested'), true))
+        ->toMatchArray(['sibling' => ['en' => 'untouched']]);
+    expect(data_get(json_decode($testModel->getRawOriginal('nested'), true), 'deep.sibling'))->toBe(42);
+})->with(['nested->field', 'nested->deep->field']);
+
+it('preserves empty value filtering when forgetting a nested translation', function ($value, bool $allow, array $expected) {
+    Translatable::allowNullForTranslation($allow);
+    Translatable::allowEmptyStringForTranslation($allow);
+
+    $testModel = new class extends TestModel
+    {
+        public $translatable = ['name', 'nested->field'];
+    };
+
+    $testModel = $testModel::create([
+        'name' => ['en' => 'remove', 'fr' => $value],
+        'nested->field' => ['en' => 'remove', 'fr' => $value],
+    ]);
+
+    $testModel->forgetTranslation('name', 'en');
+    $testModel->forgetTranslation('nested->field', 'en');
+    $testModel->save();
+
+    $testModel = $testModel->fresh();
+
+    expect($testModel->getTranslations('name'))->toBe($expected);
+    expect($testModel->getTranslations('nested->field'))->toBe($expected);
+})->with([
+    'allowed null' => [null, true, ['fr' => null]],
+    'filtered null' => [null, false, []],
+    'allowed empty string' => ['', true, ['fr' => '']],
+    'filtered empty string' => ['', false, []],
+]);
 
 it('should return null when translation is null and allowNullForTranslation is true', function () {
     Translatable::allowNullForTranslation(true);
