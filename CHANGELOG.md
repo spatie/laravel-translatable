@@ -2,6 +2,20 @@
 
 All notable changes to `laravel-translatable` will be documented in this file
 
+## 6.15.1 - 2026-12-15
+
+### Fixed
+
+- Persist `forgetTranslation()` for nested JSON keys, including removing the last locale. Setting an empty translations array on a nested key now stores an array instead of a JSON-encoded string. Thanks @manch1915 for [#528](https://github.com/spatie/laravel-translatable/pull/528).
+- Keep sibling JSON data intact when clearing nested translations. Regression tests cover save-and-reload behavior at two depths, null and empty-string filtering, translation events, and Eloquent save events.
+
+### Maintenance
+
+- Test PHP 8.6 with Laravel 13, retaining PHP 8.4/8.5 and Laravel 12 coverage ([#527](https://github.com/spatie/laravel-translatable/pull/527)).
+- Serve README ad images from spatie.be.
+
+**Full changelog**: https://github.com/spatie/laravel-translatable/compare/6.15.0...6.15.1
+
 ## 6.15.0 - 2026-10-19
 
 ### Added
@@ -48,7 +62,7 @@ Validation: all four test matrix jobs and PHPStan pass; the test suite contains 
 ### What's Changed
 
 * Fix docs title: 'Validation translations' -> 'Validating translations' by @tareq-halaby in https://github.com/spatie/laravel-translatable/pull/516
-* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot[bot] in https://github.com/spatie/laravel-translatable/pull/514
+* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-translatable/pull/514
 * Fix code bug: inconsistent variable name $newsItem -> $newItem in set… by @tareq-halaby in https://github.com/spatie/laravel-translatable/pull/517
 * Add PHP attribute support for defining translatable columns by @MehediDracula in https://github.com/spatie/laravel-translatable/pull/515
 
@@ -69,16 +83,16 @@ Validation: all four test matrix jobs and PHPStan pass; the test suite contains 
 
 ### What's Changed
 
-* Bump aglipanci/laravel-pint-action from 2.4 to 2.5 by @dependabot[bot] in https://github.com/spatie/laravel-translatable/pull/489
-* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot[bot] in https://github.com/spatie/laravel-translatable/pull/496
+* Bump aglipanci/laravel-pint-action from 2.4 to 2.5 by @dependabot\[bot\] in https://github.com/spatie/laravel-translatable/pull/489
+* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-translatable/pull/496
 * Update README.md by @Afzaal565 in https://github.com/spatie/laravel-translatable/pull/497
-* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot[bot] in https://github.com/spatie/laravel-translatable/pull/500
-* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot[bot] in https://github.com/spatie/laravel-translatable/pull/504
+* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot\[bot\] in https://github.com/spatie/laravel-translatable/pull/500
+* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot\[bot\] in https://github.com/spatie/laravel-translatable/pull/504
 * Update issue template by @AlexVanderbist in https://github.com/spatie/laravel-translatable/pull/507
-* Bump stefanzweifel/git-auto-commit-action from 6 to 7 by @dependabot[bot] in https://github.com/spatie/laravel-translatable/pull/508
-* Bump actions/checkout from 4 to 5 by @dependabot[bot] in https://github.com/spatie/laravel-translatable/pull/506
+* Bump stefanzweifel/git-auto-commit-action from 6 to 7 by @dependabot\[bot\] in https://github.com/spatie/laravel-translatable/pull/508
+* Bump actions/checkout from 4 to 5 by @dependabot\[bot\] in https://github.com/spatie/laravel-translatable/pull/506
 * Fix method call to use instance instead of static by @IndyIndyIndy in https://github.com/spatie/laravel-translatable/pull/510
-* Bump actions/checkout from 5 to 6 by @dependabot[bot] in https://github.com/spatie/laravel-translatable/pull/511
+* Bump actions/checkout from 5 to 6 by @dependabot\[bot\] in https://github.com/spatie/laravel-translatable/pull/511
 
 ### New Contributors
 
@@ -205,7 +219,7 @@ Validation: all four test matrix jobs and PHPStan pass; the test suite contains 
 
 * Add method comment to Facade for IDE autocompletion by @Muetze42 in https://github.com/spatie/laravel-translatable/pull/438
 * Docs: add type declarations `array $translatable` by @fahrim in https://github.com/spatie/laravel-translatable/pull/441
-* [FEAT] add ability for filtering a column's locale or multiple locale… by @AbdelrahmanBl in https://github.com/spatie/laravel-translatable/pull/447
+* \[FEAT\] add ability for filtering a column's locale or multiple locale… by @AbdelrahmanBl in https://github.com/spatie/laravel-translatable/pull/447
 
 ### New Contributors
 
