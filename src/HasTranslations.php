@@ -199,11 +199,17 @@ trait HasTranslations
             foreach ($translations as $locale => $translation) {
                 $this->setTranslation($key, $locale, $translation);
             }
-        } elseif ($this->isNestedKey($key)) {
-            $this->fillJsonAttribute($key, []);
-        } else {
-            $this->attributes[$key] = $this->asJson([]);
+
+            return $this;
         }
+
+        if ($this->isNestedKey($key)) {
+            $this->fillJsonAttribute($key, []);
+
+            return $this;
+        }
+
+        $this->attributes[$key] = $this->asJson([]);
 
         return $this;
     }
@@ -216,13 +222,13 @@ trait HasTranslations
 
         if ($this->isNestedKey($key)) {
             $this->fillJsonAttribute($key, []);
-        } else {
-            unset($this->$key);
+
+            return $this->setTranslations($key, $translations);
         }
 
-        $this->setTranslations($key, $translations);
+        unset($this->$key);
 
-        return $this;
+        return $this->setTranslations($key, $translations);
     }
 
     public function forgetTranslations(string $key, bool $asNull = false): self
