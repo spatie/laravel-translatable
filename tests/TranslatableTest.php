@@ -599,8 +599,11 @@ it('handle null value from database', function () {
 
     $testModel->setAttributesExternally(['name' => json_encode(null), 'other_field' => null]);
 
-    expect($testModel->name)->toEqual('');
-    expect($testModel->other_field)->toEqual('');
+    $testModel->save();
+    $testModel = $testModel->fresh();
+
+    expect($testModel->name)->toBe('');
+    expect($testModel->other_field)->toBeNull();
 });
 
 it('can get all translations', function () {
@@ -1086,6 +1089,44 @@ it('can forget a translation of a nested field', function (string $nestedFieldKe
     Event::assertDispatchedTimes(TranslationHasBeenSetEvent::class, 1);
     Event::assertDispatchedTimes($savedEvent, 2);
 })->with(['nested->field', 'nested->deep->field']);
+
+it('can forget all translations of a nested field and make it null', function (string $key, array $expected, bool $allowNull) {
+    Translatable::allowNullForTranslation($allowNull);
+
+    $testModel = new class extends TestModel
+    {
+        public $translatable = ['nested->field', 'nested->deep->field'];
+    };
+
+    $testModel = $testModel::create([
+        'nested' => json_encode(['sibling' => ['en' => 'untouched'], 'deep' => ['sibling' => 42]]),
+        $key => ['en' => 'Hello', 'fr' => 'Bonjour'],
+    ]);
+
+    $testModel->forgetTranslations($key, true);
+
+    expect($testModel->getAttributes())->not->toHaveKey($key);
+    $testModel->save();
+    $testModel = $testModel->fresh();
+
+    expect(json_decode($testModel->getRawOriginal('nested'), true))
+        ->toEqual($expected);
+    expect($testModel->getTranslations($key))->toBe([]);
+    expect($testModel->getTranslation($key, 'en'))->toBeNull();
+    expect($testModel->getTranslation($key, 'de', false))->toBeNull();
+
+    $testModel->setTranslation($key, 'en', 'Welcome');
+    $testModel->save();
+    $testModel = $testModel->fresh();
+
+    expect($testModel->getTranslations($key))->toBe(['en' => 'Welcome']);
+    expect(json_decode($testModel->getRawOriginal('nested'), true))
+        ->toMatchArray(['sibling' => ['en' => 'untouched']]);
+    expect(data_get(json_decode($testModel->getRawOriginal('nested'), true), 'deep.sibling'))->toBe(42);
+})->with([
+    'shallow' => ['nested->field', ['sibling' => ['en' => 'untouched'], 'deep' => ['sibling' => 42], 'field' => null]],
+    'deep' => ['nested->deep->field', ['sibling' => ['en' => 'untouched'], 'deep' => ['sibling' => 42, 'field' => null]]],
+])->with([false, true]);
 
 it('can set an empty array of translations on a nested field', function (string $nestedFieldKey) {
     $testModel = new class extends TestModel

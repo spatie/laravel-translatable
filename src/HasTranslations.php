@@ -85,11 +85,9 @@ trait HasTranslations
 
         $translations = $this->getTranslations($key);
 
-        $baseKey = Str::before($key, '->'); // get base key in case it is JSON nested key
-
         $translatableConfig = app(Translatable::class);
 
-        if (is_null($this->getAttributeFromArray($baseKey))) {
+        if ($translations === [] && is_null($this->getUnfilteredTranslations($key))) {
             $translation = null;
         } else {
             $translation = isset($translations[$normalizedLocale]) ? $translations[$normalizedLocale] : null;
@@ -136,12 +134,8 @@ trait HasTranslations
             $this->guardAgainstNonTranslatableAttribute($key);
             $translatableConfig = app(Translatable::class);
 
-            if ($this->isNestedKey($key)) {
-                [$key, $nestedKey] = explode('.', str_replace('->', '.', $key), 2);
-            }
-
             return array_filter(
-                Arr::get($this->fromJson($this->getAttributeFromArray($key)), $nestedKey ?? null, []),
+                $this->getUnfilteredTranslations($key) ?? [],
                 fn ($value, $locale) => $this->filterTranslations($value, $locale, $allowedLocales, $translatableConfig->allowNullForTranslation, $translatableConfig->allowEmptyStringForTranslation),
                 ARRAY_FILTER_USE_BOTH,
             );
@@ -152,6 +146,21 @@ trait HasTranslations
 
             return $result;
         });
+    }
+
+    private function getUnfilteredTranslations(string $key): ?array
+    {
+        if ($this->isNestedKey($key)) {
+            [$key, $nestedKey] = explode('.', str_replace('->', '.', $key), 2);
+        }
+
+        $attribute = $this->getAttributeFromArray($key);
+
+        if (is_null($attribute)) {
+            return null;
+        }
+
+        return Arr::get($this->fromJson($attribute), $nestedKey ?? null, []);
     }
 
     public function setTranslation(string $key, string $locale, $value): self
@@ -240,6 +249,10 @@ trait HasTranslations
         });
 
         if ($asNull) {
+            if ($this->isNestedKey($key)) {
+                return $this->fillJsonAttribute($key, null);
+            }
+
             $this->attributes[$key] = null;
         }
 
