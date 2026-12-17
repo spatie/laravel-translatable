@@ -2,6 +2,15 @@
 
 All notable changes to `laravel-translatable` will be documented in this file
 
+## 6.15.2 - 2026-12-17
+
+### Fixed
+
+- Clear nested JSON translations with `forgetTranslations($key, true)` at their JSON path without changing sibling values or creating a literal arrow-named attribute. Thanks @manch1915 for [#529](https://github.com/spatie/laravel-translatable/pull/529).
+- Read cleared nested fields as an empty set of translations and return `null` for individual translations after saving and reloading. New translations can be saved to the cleared field. Non-nested null handling remains unchanged.
+
+**Full changelog**: https://github.com/spatie/laravel-translatable/compare/6.15.1...6.15.2
+
 ## 6.15.1 - 2026-12-15
 
 ### Fixed
