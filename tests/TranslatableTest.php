@@ -1087,6 +1087,33 @@ it('can forget a translation of a nested field', function (string $nestedFieldKe
     Event::assertDispatchedTimes($savedEvent, 2);
 })->with(['nested->field', 'nested->deep->field']);
 
+it('can forget all translations of a nested field and make it null', function () {
+    $testModel = new class extends TestModel
+    {
+        public $translatable = ['nested->deep->field'];
+    };
+
+    $key = 'nested->deep->field';
+    $testModel = $testModel::create([
+        'nested' => json_encode(['deep' => ['sibling' => 42]]),
+        $key => ['en' => 'Hello', 'fr' => 'Bonjour'],
+    ]);
+
+    $testModel->forgetTranslations($key, true);
+
+    expect($testModel->getAttributes())->not->toHaveKey($key);
+    $testModel->save();
+    $testModel = $testModel->fresh();
+
+    expect(json_decode($testModel->getRawOriginal('nested'), true))
+        ->toEqual(['deep' => ['sibling' => 42, 'field' => null]]);
+    expect($testModel->getTranslations($key))->toBe([]);
+    expect($testModel->getTranslation($key, 'en'))->toBeNull();
+
+    $testModel->setTranslation($key, 'en', 'Welcome');
+    expect($testModel->getTranslations($key))->toBe(['en' => 'Welcome']);
+});
+
 it('can set an empty array of translations on a nested field', function (string $nestedFieldKey) {
     $testModel = new class extends TestModel
     {
