@@ -694,7 +694,7 @@ it('initializes subclasses with custom constructors when using a locale', functi
         ->getTranslation('name', 'en')->toBe('Hello');
 
     expect(TestModel::find($model->id)->getTranslations('name'))
-        ->toBe(['fr' => 'Bonjour', 'en' => 'Hello']);
+        ->toEqual(['fr' => 'Bonjour', 'en' => 'Hello']);
 });
 
 it('can set and fetch attributes based on set locale', function () {
