@@ -671,7 +671,30 @@ it('can be translated based on given locale', function () {
 it('returns an instance of the called class when using a locale', function () {
     $childModel = new class extends TestModel {};
 
-    expect($childModel::usingLocale('en'))->toBeInstanceOf($childModel::class);
+    expect($childModel::usingLocale('fr'))
+        ->toBeInstanceOf($childModel::class)
+        ->getLocale()->toBe('fr');
+});
+
+it('initializes subclasses with custom constructors when using a locale', function () {
+    $childModel = new class extends TestModel
+    {
+        public function __construct(string $name = 'Bonjour')
+        {
+            parent::__construct(['name' => ['fr' => $name, 'en' => 'Hello']]);
+        }
+    };
+
+    $model = $childModel::usingLocale('fr');
+    $model->save();
+
+    expect($model)
+        ->toBeInstanceOf($childModel::class)
+        ->name->toBe('Bonjour')
+        ->getTranslation('name', 'en')->toBe('Hello');
+
+    expect(TestModel::find($model->id)->getTranslations('name'))
+        ->toBe(['fr' => 'Bonjour', 'en' => 'Hello']);
 });
 
 it('can set and fetch attributes based on set locale', function () {

@@ -27,7 +27,9 @@ trait HasTranslations
 
     public static function usingLocale(string $locale): self
     {
-        return (new static)->setLocale($locale);
+        $modelClass = static::class;
+
+        return (new $modelClass)->setLocale($locale);
     }
 
     public function useFallbackLocale(): bool
