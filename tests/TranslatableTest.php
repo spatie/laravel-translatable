@@ -668,6 +668,12 @@ it('can be translated based on given locale', function () {
     expect($this->testModel->getTranslation('name', 'en'))->toBe($value);
 });
 
+it('returns an instance of the called class when using a locale', function () {
+    $childModel = new class extends TestModel {};
+
+    expect($childModel::usingLocale('en'))->toBeInstanceOf($childModel::class);
+});
+
 it('can set and fetch attributes based on set locale', function () {
     $en = 'World';
     $fr = 'Monde';
